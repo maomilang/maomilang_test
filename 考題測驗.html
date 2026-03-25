@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第21屆風險管理基本能力測驗 互動刷題</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=DM+Serif+Display&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #e8eaf0;
+    --text2: #9aa0b8;
+    --accent: #6c8eff;
+    --accent2: #4d6ef0;
+    --green: #3ecf8e;
+    --green-bg: rgba(62,207,142,0.12);
+    --red: #ff6b6b;
+    --red-bg: rgba(255,107,107,0.12);
+    --yellow: #ffd166;
+    --yellow-bg: rgba(255,209,102,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  .app {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(108,142,255,0.15);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(108,142,255,0.3);
+    margin-bottom: 1rem;
+    letter-spacing: 0.5px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    margin-bottom: 0.5rem;
+  }
+  .header-sub {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .progress-info strong { color: var(--text); }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .stat-card .lbl {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .stat-card.correct .num { color: var(--green); }
+  .stat-card.wrong .num { color: var(--red); }
+  .stat-card.total .num { color: var(--accent); }
+
+  /* Question card */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .q-card.answered::before { opacity: 1; }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.2rem;
+  }
+  .q-num {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .q-score {
+    font-size: 12px;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+  .q-text {
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.65;
+    transition: all 0.18s ease;
+    width: 100%;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(108,142,255,0.08);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-btn.correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: var(--text);
+  }
+  .option-btn.wrong {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: var(--text);
+  }
+  .option-btn.reveal-correct {
+    background: rgba(62,207,142,0.06);
+    border-color: rgba(62,207,142,0.4);
+  }
+  .opt-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.18s;
+  }
+  .option-btn.correct .opt-label {
+    background: var(--green);
+    color: #fff;
+  }
+  .option-btn.wrong .opt-label {
+    background: var(--red);
+    color: #fff;
+  }
+  .option-btn.reveal-correct .opt-label {
+    background: rgba(62,207,142,0.4);
+    color: var(--green);
+  }
+
+  /* Feedback */
+  .feedback {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct-fb {
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid rgba(62,207,142,0.25);
+  }
+  .feedback.wrong-fb {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid rgba(255,107,107,0.25);
+  }
+  .feedback .icon { font-size: 16px; flex-shrink: 0; }
+
+  /* Nav buttons */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+  }
+  .btn {
+    padding: 0.65rem 1.4rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-weight: 500;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+  .btn.primary {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:disabled:hover { background: transparent; border-color: var(--border2); color: var(--text); }
+
+  /* Result screen */
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .result-screen.show { display: block; }
+  .result-score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 0%, var(--accent) var(--pct), var(--surface2) var(--pct));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+  .result-score-circle::after {
+    content: '';
+    width: 120px;
+    height: 120px;
+    background: var(--bg);
+    border-radius: 50%;
+    position: absolute;
+  }
+  .score-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .score-num {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .score-denom { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 1.8rem; font-weight: 400; margin-bottom: 0.5rem; }
+  .result-sub { color: var(--text2); font-size: 14px; margin-bottom: 2rem; }
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  .r-stat .n { font-size: 1.5rem; font-weight: 700; }
+  .r-stat .l { font-size: 12px; color: var(--text2); }
+  .r-stat.c .n { color: var(--green); }
+  .r-stat.w .n { color: var(--red); }
+
+  /* Quiz area */
+  .quiz-area { display: block; }
+  .quiz-area.hide { display: none; }
+
+  /* Jump to question */
+  .jump-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .jump-label { font-size: 12px; color: var(--text2); flex-shrink: 0; }
+  .jump-dots {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .jump-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 9px;
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .jump-dot:hover { border-color: var(--accent); color: var(--accent); }
+  .jump-dot.current { border-color: var(--accent); background: rgba(108,142,255,0.2); color: var(--accent); }
+  .jump-dot.answered-ok { background: var(--green-bg); border-color: rgba(62,207,142,0.4); color: var(--green); }
+  .jump-dot.answered-no { background: var(--red-bg); border-color: rgba(255,107,107,0.4); color: var(--red); }
+
+  .section-divider {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text2);
+    margin: 0.25rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  @media(max-width:600px) {
+    .q-card { padding: 1.25rem; }
+    .q-text { font-size: 14.5px; }
+    .option-btn { font-size: 13.5px; padding: 0.8rem 0.9rem; }
+    .jump-dots { gap: 3px; }
+    .jump-dot { width: 18px; height: 18px; font-size: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="header-badge">台灣金融研訓院 · 第21屆</div>
+  <h1>風險管理基本能力測驗</h1>
+  <div class="header-sub">科目：風險管理制度與實務 ｜ 60題 ｜ 共100分</div>
+</div>
+
+<!-- Result screen -->
+<div class="result-screen" id="resultScreen">
+  <div class="result-score-circle" id="scoreCircle">
+    <div class="score-inner">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-denom">/ 100</div>
+    </div>
+  </div>
+  <div class="result-title" id="resultTitle">測驗完成！</div>
+  <div class="result-sub" id="resultSub"></div>
+  <div class="result-stats">
+    <div class="r-stat c"><div class="n" id="resCorrect">0</div><div class="l">答對</div></div>
+    <div class="r-stat w"><div class="n" id="resWrong">0</div><div class="l">答錯</div></div>
+    <div class="r-stat"><div class="n" id="resSkip">0</div><div class="l">未答</div></div>
+  </div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn primary" onclick="restartQuiz()">重新測驗（隨機排列）</button>
+    <button class="btn" onclick="reviewWrong()">只複習答錯題目</button>
+  </div>
+</div>
+
+<!-- Quiz area -->
+<div class="quiz-area" id="quizArea">
+  <div class="progress-info">
+    <span>第 <strong id="curQ">1</strong> 題，共 <strong id="totQ">60</strong> 題</span>
+    <span id="scoreDisplay">得分：<strong>0</strong> 分</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+  <div class="stats-row">
+    <div class="stat-card correct"><div class="num" id="statCorrect">0</div><div class="lbl">答對</div></div>
+    <div class="stat-card wrong"><div class="num" id="statWrong">0</div><div class="lbl">答錯</div></div>
+    <div class="stat-card total"><div class="num" id="statScore">0</div><div class="lbl">目前得分</div></div>
+  </div>
+
+  <div class="section-divider" id="sectionLabel"></div>
+
+  <div class="jump-label" style="font-size:12px;color:var(--text2);margin-bottom:6px;">快速跳題</div>
+  <div class="jump-dots" id="jumpDots"></div>
+
+  <div style="height:1rem;"></div>
+  <div id="questionCard" class="q-card">
+    <div class="q-meta">
+      <div class="q-num" id="qNumBadge">第 1 題</div>
+      <div class="q-score" id="qScoreBadge"></div>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback" id="feedback">
+      <span class="icon"></span><span id="feedbackText"></span>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn" id="prevBtn" onclick="navigate(-1)">← 上一題</button>
+    <button class="btn" id="skipBtn" onclick="skipQuestion()">略過</button>
+    <button class="btn primary" id="nextBtn" onclick="navigate(1)">下一題 →</button>
+  </div>
+  <div style="text-align:center;margin-top:1.25rem;">
+    <button class="btn" style="font-size:13px;padding:0.5rem 1.2rem;" onclick="finishQuiz()">結束並查看成績</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {orig:1,pts:1.5,text:"下列何者屬於銀行的表外非衍生性業務？",opts:["金融交換","遠期契約","擔保信用狀","不動產證券化契約"],ans:2},
+  {orig:2,pts:1.5,text:"轉投資類型的投資中心，宜使用下列何者當作績效衡量指標？",opts:["銷售額","內外部損益","可控制成本","資本或股權投資的報酬率"],ans:3},
+  {orig:3,pts:1.5,text:"有關銀行財務處的直接成本和間接成本管理，下列敘述何者錯誤？",opts:["財務處轄下資金調撥部經理的薪水，是該部的直接成本","財務處轄下資金調撥部經理的薪水，是上級單位財務處的直接成本","財務處處長的薪水，是轄下資金調撥部的直接成本","財務處處長的薪水，是財務處的直接成本"],ans:2},
+  {orig:4,pts:1.5,text:"有關利潤中心管理，下列何者可做為績效衡量指標？",opts:["可控制利益","可控制成本","營業收入","沉沒成本"],ans:0},
+  {orig:5,pts:1.5,text:"有關聯行往來利率之功能，下列敘述何者錯誤？",opts:["誘導相關部門，落實業務策略目標","加速業務部門開發有利提高績效的目標市場","提高資金定價成本，不利市場競爭","有利提升全行的會計利潤"],ans:2},
+  {orig:6,pts:1.5,text:"有關風險管理概念之敘述，下列何者正確？",opts:["經濟資本又稱風險資本，屬於官方協助建立模型而計提的資本需求額","不論競爭情勢是否激烈，金融業務成本均須納入「風險成本」項目","標準法計提的資本需求額，稱為「管制資本」或「法定資本」","實務上，「資本風險」又稱「風險資本」或「償債能力風險」"],ans:2},
+  {orig:7,pts:1.5,text:"風險管理與資產負債管理應建立在下列哪些構面上，以求得風險與報酬之最適配置？A.社會責任 B.業務 C.金融業務或商品 D.資金部位",opts:["僅A、D","僅C、D","僅B、C、D","僅A、B、C"],ans:2},
+  {orig:8,pts:1.5,text:"下列何者不是組織內部理想的風險文化？",opts:["風險管理制度能創造內部競爭的經營環境","看重組織成員能否在「小事」上忠心","凡事都盡力而為，不用區分「可控制」或「不可控制」的任務","具有廣納百川意見的胸襟，不逃避問題，相信「放棄今日的補救行動，明天仍然需要面對」"],ans:2},
+  {orig:9,pts:1.5,text:"下列敘述何者錯誤？",opts:["轉嫁「風險成本」於所有客戶的購買價格，適用在激烈競爭的市場環境","銀行的業務經營強調，尋找「最適當」的客戶，而非「最優良」的客戶","缺乏對個別商品或業務、不同客戶和營業單位的盈餘與風險資訊，可能造成授信業務的「逆選擇」決策","銀行的業務經營過於保守而處處阻礙風險承擔，最多只能賺取「正常報酬」，難以創造「超額報酬」的機會"],ans:0},
+  {orig:10,pts:1.5,text:"企業金融業務之放款利率＝基準利率＋風險加減碼，有關風險加減碼的涵蓋項目，下列何者錯誤？",opts:["信用等級加碼","外匯實績加減碼","存款實績加減碼","借款期別加減碼"],ans:3},
+  {orig:11,pts:1.5,text:"有關信用評等制度的設置功能，下列何者錯誤？",opts:["2007年之後實施的資本協定，在信用風險的資本計提方法，包括標準法與內部評等法","借款客戶的貸款利率，是由基準利率與風險加減碼所構成","基準利率的高低，反映長期資金市場的走勢，非個別銀行所能單獨主導","風險加減碼制度須視企業的經營績效與產業環境而定"],ans:2},
+  {orig:12,pts:1.5,text:"甲企業在2024年12月31日的流動資產為85,951萬元，其中現金及約當現金35,664萬元、應收票據及帳款淨額28,180萬元、存貨10,968萬元、預付費用125萬元、其他流動資產11,014萬元。負債總額79,219萬元，除長期負債38,030萬元外，其餘為流動負債，請問該公司的速動比率為何？（四捨五入取最接近值）",opts:["209%","199%","182%","185%"],ans:2},
+  {orig:13,pts:1.5,text:"有關信用卡之偽冒詐欺事件，應歸類為下列何種風險型態？",opts:["信用風險","市場風險","作業風險","流動性風險"],ans:2},
+  {orig:14,pts:1.5,text:"Moody's採取由上而下(Top-Down)的評估方式，檢視受評公司的風險等級。所謂由上而下的評估方式，係指下列何者？",opts:["由Aaa信用等級至C信用等級","風險評估的順序由國家風險至產業風險，終至企業風險","上自總經理下至各執行部門，逐一檢視各單位風險狀況","由該公司所隸屬產業之營運優劣排序，決定該公司之暴險等級"],ans:1},
+  {orig:15,pts:1.5,text:"有關標準普爾公司的信用評等制度，下列敘述何者錯誤？",opts:["分為長期及短期兩種評等類別","信用等級分為投資級和投機級兩類","不考慮產業和規模差異，實證模型統一適用「一般產業」的評等","同一等級中附加的符號「－」，表示其屬於該信用等級品質最差之類別"],ans:2},
+  {orig:16,pts:1.5,text:"銀行承作中小企業授信時，尋求「中小企業信保基金」給予保證，對於債權銀行的信用風險有何影響？",opts:["降低","提高","不變","無關"],ans:0},
+  {orig:17,pts:1.5,text:"依銀行法規定，授信業務對同一關係企業之風險限額，下列敘述何者正確？",opts:["授信總餘額不得超過銀行淨值的3%，其中無擔保授信總餘額不得超過銀行淨值的1%","授信總餘額不得超過銀行淨值的15%，其中無擔保授信總餘額不得超過銀行淨值的5%","授信總餘額不得超過銀行淨值的40%，其中無擔保授信總餘額不得超過銀行淨值的15%","授信總餘額不得超過銀行淨值的45%，其中無擔保授信總餘額不得超過銀行淨值的15%"],ans:2},
+  {orig:18,pts:1.5,text:"風險趨避(Risk Averse)的債權銀行，下列何項內容不符其管理理念？",opts:["面對信用等級越佳客戶，給予越高風險限額","期待利息利潤越多越好，但利潤增加到某種程度後，滿足的效用呈現遞減","面對信用等級越佳客戶，儘管能夠賺取可觀利息利潤，也不願提高風險限額","屬於理性的授信行為"],ans:2},
+  {orig:19,pts:1.5,text:"銀行公會針對中小型企業的信用評分，使用財務狀況、經營管理，以及產業特性暨展望三項構面，其評分比重分別為何？",opts:["50%、30%及20%","40%、40%及20%","40%、30%及30%","30%、30%及40%"],ans:1},
+  {orig:20,pts:1.5,text:"針對國外企業的授信，碰到當地政府外匯短缺或政局不穩，而突然宣布全面禁止或限制本息匯出，稱為下列何種風險？",opts:["產業風險","匯兌風險","國家風險","政治風險"],ans:2},
+  {orig:21,pts:1.5,text:"有關國家主權評等之預告機制，下列敘述何者錯誤？",opts:["預告機制包括觀察名單和展望兩種制度","觀察名單反映被觀察國家未來一年，信用等級可能朝向哪種變動","觀察國家為正向者，政府部門發行的債券或主權評等在短期內可能調升","展望機制著眼於政府發行的中長期債務，未來一至二年的信用走向"],ans:1},
+  {orig:22,pts:1.5,text:"有關銀行的業務限制，下列敘述何者錯誤？",opts:["資本不足者，主管機關得限制新增風險性資產","資本顯著不足者，主管機關得限制轉投資","資本不足者，主管機關得禁止與利害關係人授信或其他交易","資本顯著不足者，主管機關得限制存款利率不得超過其他銀行同性質存款"],ans:2},
+  {orig:23,pts:1.5,text:"有關風險之資本計提，下列敘述何者錯誤？",opts:["信用風險加權風險性資產，係衡量交易對手不履約，致銀行產生損失的風險","市場風險應計提之資本，是當市場價格波動，導致銀行資產產生損失之風險，所需計提之資本","風險性資產總額是由信用風險加權風險性資產，加計市場風險及作業風險應計提之資本乘以12.5之合計數計算而得","作業風險應計提之資本，旨在衡量銀行因內部作業、人員及系統之不當或失誤，造成損失之風險，所需計提之資本，但不包含外部事件造成作業損失之風險"],ans:3},
+  {orig:24,pts:1.5,text:"依據銀行資本適足性及資本等級管理辦法，下列何者不得列為普通股權益的第一類資本？",opts:["資本公積","可轉換之次順位債券","累積盈虧","普通股"],ans:1},
+  {orig:25,pts:1.5,text:"銀行因資本適足率而受到之業務規範與限制，下列敘述何者正確？A.投資金融相關事業，其屬同一業別者，以一家為限 B.資本適足等級之銀行可發行現金儲值卡，惟金管會可限制該資本適足等級之銀行，只辦「避險」目的之衍生性業務，不可承作「交易目的」 C.申請轉投資金融相關事業的資本計提，自2020年開始改採國際作法，細分成重大投資、非重大投資及交叉持股三部分 D.銀行的資本等級屬於資本顯著不足，不得使用現金分配盈餘，惟可以現金買回流通在外股份",opts:["僅AC","僅BC","僅AD","僅CD"],ans:0},
+  {orig:26,pts:1.5,text:"就臺灣證券商的資本適足率辦法規定，證券金融公司的資本適足率須至少高於下列何者？",opts:["100%","150%","200%","250%"],ans:1},
+  {orig:27,pts:1.5,text:"下列何種風險較不屬於人身保險業的風險項目？",opts:["資產風險","信用風險","保險風險","利率風險"],ans:1},
+  {orig:28,pts:1.5,text:"實務上，銀行的「債權管理」存在回收風險，該回收風險包括下列何者？A.擔保品風險 B.第三人保證的風險 C.簽訂的法律契約風險",opts:["僅A","僅B","僅C","ABC"],ans:3},
+  {orig:29,pts:1.5,text:"銀行為發揮內部評等法(Internal Rating-Based Approach, IRB)的管理功能，除須建立信用評等機制外，尚需建立之制度，下列敘述何者錯誤？",opts:["風險調整後之資本報酬率(RaROC)","風險資本(Capital at Risk)","法定資本","經濟資本(Economic Capital, EC)"],ans:2},
+  {orig:30,pts:1.5,text:"自2017年12月31日起，借款人以自用住宅做為十足擔保，設定抵押權於債權銀行以取得資金者，有關「風險權數」之敘述，下列何者正確？",opts:["一律僅適用45%風險權數","貸放比率在75%以下之貸款，適用25%的風險權數","貸放比率在75%以下之貸款，適用35%的風險權數","貸放比率在75%以上之貸款，適用55%的風險權數"],ans:2},
+  {orig:31,pts:1.5,text:"有關表內業務的信用風險的敘述，下列何者錯誤？",opts:["備抵呆帳覆蓋率的值越大，銀行信用風險越低","風險權數越高的授信資產，銀行的信用風險越低","借戶的信用等級越差，表示銀行的信用風險越大","借戶提供合格擔保品時，銀行會隨著信用風險降低，而減少風險性資產與自有資本的計提"],ans:1},
+  {orig:32,pts:1.5,text:"有關不良授信資產，下列敘述何者錯誤？",opts:["不良授信資產比率為不良授信資產除以總授信資產淨額之比率","不良授信資產係指第三類可望收回者至第五類收回無望者之授信資產合計","逾期放款比率為逾期放款（依法認列，還包括催收款及呆帳）對放款總額之比率","備抵呆帳覆蓋率為備抵呆帳對逾期放款（依法認列，還包括催收款及呆帳）之比率"],ans:1},
+  {orig:33,pts:1.5,text:"衡量市場風險時，主要部位或個別金融商品的「價格波動」，下列哪項指標是錯誤？",opts:["標準差","變異數","變異係數","信用風險"],ans:3},
+  {orig:34,pts:1.5,text:"原來為10,000元的債券，敏感性係數為5時，殖利率上升1個基本點(Basis Point)，請問此時的債券價格應為多少元？",opts:["9,950元","9,500元","9,995元","500元"],ans:2},
+  {orig:35,pts:1.5,text:"評估債券之「利率敏感性係數」，是以「Present Value of Basis Point；PVBP」指標為代表，請問實務上所稱1 BP為下列何者？",opts:["0.001%","0.01%","0.1%","1%"],ans:1},
+  {orig:36,pts:1.5,text:"銀行「存款準備金」之構成項目中，下列項目何者錯誤？",opts:["儲蓄存款","庫存現金","開立在臺灣銀行的「票據交換清算帳戶」存款","開立在央行或受託管理機構之存款準備金甲戶與乙戶之存款"],ans:0},
+  {orig:37,pts:1.5,text:"銀行出現顯著異常的「負」流動性缺口，意味何種風險可能提高？",opts:["再融資風險","再投資風險","信用風險","作業風險"],ans:0},
+  {orig:38,pts:1.5,text:"有關信評機構之評估過程，針對受評公司之財務分析的評定敘述，下列何者錯誤？",opts:["財務分析即財務風險分析","獲利能力與盈餘保障，反映還款的市場風險","利息保障倍數強調利息費用愈低，越有保障","固定費用的財務保障倍數係衡量公司的成本負擔能力"],ans:1},
+  {orig:39,pts:1.5,text:"依銀行資本適足性及資本等級管理辦法規定，銀行本行及合併之資本適足比率，在第一類資本比率上應符合下列何者？",opts:["不得低於8%","不得低於8.5%","不得低於9.5%","不得低於10.5%"],ans:1},
+  {orig:40,pts:1.5,text:"IFRS 9的損失估計方式，以下列何者為基礎？",opts:["歷史損失經驗模式","有限損失認列模式","預期信用損失模式","實際損失認列模式"],ans:2},
+  {orig:41,pts:2,text:"依據借款客戶還本付息的逾期長短分類，下列敘述何者正確？",opts:["本息賒欠超過1年者，稱為「呆帳」","本息賒欠超過6個月者，稱為「呆帳」","本息賒欠超過3個月者，稱為「逾期放款」","本息賒欠超過6個月者，稱為「逾期放款」"],ans:2},
+  {orig:42,pts:2,text:"有關成本與收入觀念，下列敘述何者錯誤？",opts:["投資中心包括在責任中心體系內","成本中心追求最低成本，利潤中心強調利潤最高","成本中心的主管通常無權決定產品售價","任何成本中心的主管，均應有權決定行銷產品的數量多寡與售價高低"],ans:3},
+  {orig:43,pts:2,text:"有關資金移轉價格，下列敘述何者較不適當？",opts:["全行的會計利潤係指「本期損益」，用來描述銀行在某段經營期間的經營成果","銀行營業單位所稱的營運利潤，包括內部損益與外部損益","銀行的聯行往來政策，應優先追求閒置資金的利潤極大化","存放款顧客的價格簡稱存款利率與放款利率，是藉由內部移轉價格加減利潤目標而訂定"],ans:2},
+  {orig:44,pts:2,text:"營業單位給予客戶的平均放款利率為5%，銀行牌告的存款利率為3%，若存放款資金的移轉價格(FTP)相同，常理上，下列何者為營業單位營運利潤之計算公式？",opts:["放款×(5%-FTP)+存款×(FTP-3%)","放款×(5%-FTP)-存款×(FTP-3%)","放款×(FTP-5%)+存款×(FTP-3%)","放款×(FTP-5%)-存款×(FTP-3%)"],ans:0},
+  {orig:45,pts:2,text:"銀行爰用「信用風險值」當作放款權限的設置準則時，個別客戶的風險無法反映在下列何者？",opts:["市場風險","違約風險","暴露風險","回收風險"],ans:0},
+  {orig:46,pts:2,text:"臺灣實施新的資本適足規範後，對於資本風險的衡量，集中在下列哪四大要項上？A.信用風險 B.市場風險 C.價格風險 D.作業風險 E.流動性風險",opts:["ABCD","ABCE","ABDE","BCDE"],ans:2},
+  {orig:47,pts:2,text:"乙公司2024年度損益表的主要會計科目為：營業收入166,228萬元、營業成本92,304萬元、營業費用13,384萬元、利息費用1,858萬元、處分固定資產損失99萬元、匯兌損失33萬元，請問該公司的財務費用率為多少？",opts:["0.54%","0.84%","1.04%","1.14%"],ans:3},
+  {orig:48,pts:2,text:"大明在全體金融機構的信用貸款餘額85萬元、房屋擔保貸款餘額100萬元，大明平均月收入為5.5萬元，擬向銀行申請一筆新增的信用貸款，依據金管會2005年12月19日發函金融機構有關「債務人於全體金融機構之無擔保債務歸戶之總餘額」規範，銀行可以核給大明的信用貸款額度最高為多少？",opts:["25萬元","36萬元","51萬元","64萬元"],ans:1},
+  {orig:49,pts:2,text:"有關消費金融之業務特點，下列敘述何者錯誤？",opts:["利率訂價相對具僵硬性且偏高","業務成長循環和景氣榮枯存在高度相關性","因規模經濟導致其每筆作業成本是所有放款項目中最低","借款人普遍對利率變化缺乏敏感性"],ans:2},
+  {orig:50,pts:2,text:"有關財富管理業務的特性，下列何項內容不適當？",opts:["評等對象是借款客戶","執行「Know Your Customer; KYC」步驟在於瞭解客戶風險等級","進行「KYP」步驟在於說明金融商品的風險等級","業務適合度係依客戶的KYC與KYP來認定"],ans:0},
+  {orig:51,pts:2,text:"有關評等模型的建置方法，下列敘述何者錯誤？",opts:["財務評等模型強調，只能蒐集到企業的「財務狀況」，其他構面無法納入模型","基本模型的評等強調，資料來源還包括申貸客戶的授信與外匯往來的利潤貢獻、股價等因素","將授審主管主觀判斷因素納入，作加減分調整，成為「授信戶的個別評等」","授信戶的個別評等，實務上又稱「授信特徵評等」"],ans:3},
+  {orig:52,pts:2,text:"有關國家風險的統計，下列敘述何者錯誤？",opts:["除已動用的放款餘額，總暴險額還需加計剩餘可用或未動用部分","信用狀保兌是按承作金額計算暴險值","已提列資產減損之有價證券投資，直接按減損後之資產價值計算","附賣回證券直接以有價證券之市場價值計算"],ans:3},
+  {orig:53,pts:2,text:"有關資本適足率的意義，下列敘述何者正確？A.可衡量銀行營運健全性 B.防止風險性資產造成重大損失 C.可衡量經濟成長幅度 D.提供央行調整貨幣政策參考",opts:["僅AB","僅CD","僅ACD","ABCD"],ans:0},
+  {orig:54,pts:2,text:"證券商的資本適足率，計算的風險範圍包括下列哪些？A.市場風險 B.交易對象風險 C.基礎風險 D.財富管理通路風險",opts:["僅A","僅AB","僅ABC","ABCD"],ans:2},
+  {orig:55,pts:2,text:"有關違約、違約風險及違約事件，下列敘述何者錯誤？",opts:["違約風險係由違約事件的發生機率加以描述","交易對手未遵守契約規定之違約，屬於技術性違約","逾期放款係指屆清償期達六個月以上，仍無法繳交本金或利息者","經濟違約，係指授信客戶的總資產市值低於總負債市值"],ans:2},
+  {orig:56,pts:2,text:"下列金融業務何者較不會衍生信用風險？",opts:["應收帳款承購業務","財富管理業務","自用住宅貸款業務","擔保信用狀業務"],ans:1},
+  {orig:57,pts:2,text:"D銀行承作二筆衍生性金融交易：其一為名目本金新臺幣100億元之五年期利率交換契約，適用計算權數為0.005；其二為名目本金新臺幣10億元之三年期外匯交換契約，適用計算權數為0.05。假設利率交換契約與外匯交換契約之結算價(視為二項交換契約之當期暴險額)分別為1億元與0.5億元，而衍生性金融商品之風險權數為50%，則該二筆交換契約之信用風險性資產為下列何者？",opts:["2.5億元","1.25億元","0.25億元","0.125億元"],ans:1},
+  {orig:58,pts:2,text:"已知債券市值為10,000元，PVBP (Present Value of One Basis Point)為5。利率若上升10基點(basis point)，債券價格將成為下列何者？",opts:["9,995元","9,950元","10,005元","10,050元"],ans:1},
+  {orig:59,pts:2,text:"重新訂價的缺口又稱「資金缺口」，有關資金缺口的敘述，下列何者錯誤？",opts:["是某天期的敏感性資產與敏感性負債相減而得","敏感性資產除以敏感性負債大於0時，稱為「正」資金缺口","利率由高往低下滑時，適合採用「負」資金缺口策略","利率處於最高點或最低點時，適合採用「零」資金缺口策略"],ans:1},
+  {orig:60,pts:2,text:"有關作業風險管理權責，下列敘述何者錯誤？A.為落實法令遵循，銀行會在第一線業務單位設置「法令遵循主管」，負責法遵宣導及法遵自評作業之檢核 B.為發揮制衡功能，總行業務管理單位所擬定相關規章及作業細則，不須會簽法遵及風管部門提供意見 C.第二道防線為有效發揮風險監督功能，亦將參與經營績效之考評 D.第三道防線負責評估前二道防線設計之程序是否有效，並查核各單位是否落實內部控制及風險控管",opts:["ABCD","僅ABC","僅BC","僅B"],ans:2},
+];
+
+let questions = [];
+let currentIndex = 0;
+let userAnswers = {};
+let score = 0;
+let reviewMode = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepareQuestions(pool) {
+  return shuffle(pool).map(q => {
+    const indices = [0,1,2,3];
+    const shuffled = shuffle(indices);
+    const newOpts = shuffled.map(i => q.opts[i]);
+    const newAns = shuffled.indexOf(q.ans);
+    return {...q, displayOpts: newOpts, displayAns: newAns, shuffledMap: shuffled};
+  });
+}
+
+function restartQuiz() {
+  reviewMode = false;
+  userAnswers = {};
+  score = 0;
+  questions = prepareQuestions(ALL_QUESTIONS);
+  currentIndex = 0;
+  document.getElementById('resultScreen').classList.remove('show');
+  document.getElementById('quizArea').classList.remove('hide');
+  updateStats();
+  renderQuestion();
+  buildJumpDots();
+}
+
+function reviewWrong() {
+  const wrong = ALL_QUESTIONS.filter(q => {
+    const ua = userAnswers[q.orig];
+    return ua !== undefined && ua !== q.ans;
+  });
+  if (!wrong.length) { alert('沒有答錯的題目！'); return; }
+  reviewMode = true;
+  userAnswers = {};
+  score = 0;
+  questions = prepareQuestions(wrong);
+  currentIndex = 0;
+  document.getElementById('resultScreen').classList.remove('show');
+  document.getElementById('quizArea').classList.remove('hide');
+  updateStats();
+  renderQuestion();
+  buildJumpDots();
+}
+
+function buildJumpDots() {
+  const container = document.getElementById('jumpDots');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'jump-dot';
+    dot.textContent = i + 1;
+    dot.id = `dot-${i}`;
+    dot.onclick = () => { currentIndex = i; renderQuestion(); };
+    container.appendChild(dot);
+  });
+}
+
+function updateDots() {
+  questions.forEach((q, i) => {
+    const dot = document.getElementById(`dot-${i}`);
+    if (!dot) return;
+    dot.className = 'jump-dot';
+    if (i === currentIndex) dot.classList.add('current');
+    const ua = userAnswers[q.orig];
+    if (ua !== undefined) {
+      if (ua === q.ans) dot.classList.add('answered-ok');
+      else dot.classList.add('answered-no');
+    }
+  });
+}
+
+function renderQuestion() {
+  const q = questions[currentIndex];
+  const isAnswered = userAnswers[q.orig] !== undefined;
+  const card = document.getElementById('questionCard');
+  card.className = 'q-card' + (isAnswered ? ' answered' : '');
+
+  document.getElementById('qNumBadge').textContent = `第 ${currentIndex + 1} 題`;
+  document.getElementById('qScoreBadge').textContent = `配分：${q.pts} 分`;
+  document.getElementById('curQ').textContent = currentIndex + 1;
+  document.getElementById('totQ').textContent = questions.length;
+  document.getElementById('qText').textContent = q.text;
+
+  const pct = ((currentIndex + 1) / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  const labels = ['①','②','③','④'];
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.displayOpts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    if (isAnswered) {
+      btn.disabled = true;
+      const userAns = userAnswers[q.orig];
+      if (i === q.displayAns) {
+        if (userAns === q.ans) btn.classList.add('correct');
+        else btn.classList.add('reveal-correct');
+      }
+      if (userAns !== q.ans && q.shuffledMap[i] === userAns) {
+        btn.classList.add('wrong');
+      }
+    } else {
+      btn.onclick = () => selectAnswer(i);
+    }
+    container.appendChild(btn);
+  });
+
+  const feedback = document.getElementById('feedback');
+  const feedbackText = document.getElementById('feedbackText');
+  if (isAnswered) {
+    const userAns = userAnswers[q.orig];
+    if (userAns === q.ans) {
+      feedback.className = 'feedback show correct-fb';
+      feedback.querySelector('.icon').textContent = '✓';
+      feedbackText.textContent = `答對了！得 ${q.pts} 分`;
+    } else {
+      feedback.className = 'feedback show wrong-fb';
+      feedback.querySelector('.icon').textContent = '✗';
+      const correctText = q.displayOpts[q.displayAns];
+      feedbackText.textContent = `答錯了。正確答案：${labels[q.displayAns]} ${correctText}`;
+    }
+  } else {
+    feedback.className = 'feedback';
+  }
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex === questions.length - 1;
+  document.getElementById('skipBtn').disabled = isAnswered;
+
+  const sectionLabel = document.getElementById('sectionLabel');
+  if (q.orig <= 40) sectionLabel.textContent = '第一部分：每題 1.5 分';
+  else sectionLabel.textContent = '第二部分：每題 2 分';
+
+  updateStats();
+  updateDots();
+}
+
+function selectAnswer(displayIndex) {
+  const q = questions[currentIndex];
+  if (userAnswers[q.orig] !== undefined) return;
+  const selectedOrigIndex = q.shuffledMap[displayIndex];
+  userAnswers[q.orig] = selectedOrigIndex;
+  if (selectedOrigIndex === q.ans) score += q.pts;
+  renderQuestion();
+}
+
+function navigate(dir) {
+  const newIdx = currentIndex + dir;
+  if (newIdx < 0 || newIdx >= questions.length) return;
+  currentIndex = newIdx;
+  renderQuestion();
+}
+
+function skipQuestion() {
+  if (currentIndex < questions.length - 1) navigate(1);
+  else finishQuiz();
+}
+
+function updateStats() {
+  let correct = 0, wrong = 0, pts = 0;
+  questions.forEach(q => {
+    const ua = userAnswers[q.orig];
+    if (ua !== undefined) {
+      if (ua === q.ans) { correct++; pts += q.pts; }
+      else wrong++;
+    }
+  });
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statScore').textContent = pts.toFixed(1);
+  document.getElementById('scoreDisplay').innerHTML = `得分：<strong>${pts.toFixed(1)}</strong> 分`;
+}
+
+function finishQuiz() {
+  let correct = 0, wrong = 0, pts = 0;
+  questions.forEach(q => {
+    const ua = userAnswers[q.orig];
+    if (ua !== undefined) {
+      if (ua === q.ans) { correct++; pts += q.pts; }
+      else wrong++;
+    }
+  });
+  const skipped = questions.length - correct - wrong;
+  const pct = Math.min(100, (pts / 100) * 100);
+
+  document.getElementById('resultScreen').classList.add('show');
+  document.getElementById('quizArea').classList.add('hide');
+  document.getElementById('scoreNum').textContent = pts.toFixed(1);
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resSkip').textContent = skipped;
+
+  const circle = document.getElementById('scoreCircle');
+  circle.style.setProperty('--pct', pct.toFixed(1) + '%');
+
+  let title = '', sub = '';
+  if (pts >= 70) { title = '恭喜通過！'; sub = '成績優異，繼續保持！'; }
+  else if (pts >= 60) { title = '接近通過線'; sub = '再加把勁，多練習幾次！'; }
+  else { title = '繼續加油！'; sub = '多複習幾次，下次一定能通過！'; }
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = sub;
+}
+
+restartQuiz();
+</script>
+</body>
+</html>
